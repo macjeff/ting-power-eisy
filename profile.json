@@ -1,0 +1,285 @@
+{
+  "editors": [
+    {
+      "id": "ED_CONTROLLER_ST",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "Not Connected",
+            "1": "Connected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_power",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "Power On",
+            "1": "Power Out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_home",
+      "ranges": [
+        {
+          "subset": "0,1,2",
+          "uom": "25",
+          "names": {
+            "0": "Power On",
+            "1": "Power Out",
+            "2": "One Phase Out"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_volts",
+      "ranges": [
+        {
+          "uom": "72",
+          "min": 0,
+          "max": 300,
+          "step": 0.1,
+          "prec": 1
+        }
+      ]
+    },
+    {
+      "id": "tg_minutes",
+      "ranges": [
+        {
+          "uom": "45",
+          "min": 0,
+          "max": 100000,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "tg_count",
+      "ranges": [
+        {
+          "uom": "56",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "tg_fire",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "No Hazard",
+            "1": "Hazard"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_pipe",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "No Risk",
+            "1": "Frozen Pipe Risk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_scope",
+      "ranges": [
+        {
+          "subset": "0,1,2",
+          "uom": "25",
+          "names": {
+            "0": "No Outage",
+            "1": "My House Only",
+            "2": "Neighborhood"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_brown",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "None",
+            "1": "Brownout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg_data",
+      "ranges": [
+        {
+          "subset": "0-1",
+          "uom": "25",
+          "names": {
+            "0": "Fresh",
+            "1": "Stale (12 Hours Or More)"
+          }
+        }
+      ]
+    }
+  ],
+  "nodedefs": [
+    {
+      "id": "controller",
+      "name": "Ting",
+      "icon": "GenericCtl",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Status",
+          "editor": "ED_CONTROLLER_ST"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "TESTALERT",
+            "name": "Send Test Alert",
+            "native": "false"
+          },
+          {
+            "id": "REFRESH",
+            "name": "Refresh Now",
+            "native": "false"
+          },
+          {
+            "id": "RESTART",
+            "name": "Restart Plugin",
+            "native": "false"
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "tingdev",
+      "name": "Ting Sensor",
+      "icon": "Electricity",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Power",
+          "editor": "tg_power"
+        },
+        {
+          "id": "GV0",
+          "name": "Voltage",
+          "editor": "tg_volts"
+        },
+        {
+          "id": "GV1",
+          "name": "Voltage Data Age",
+          "editor": "tg_minutes"
+        },
+        {
+          "id": "GV2",
+          "name": "Fire Hazard",
+          "editor": "tg_fire"
+        },
+        {
+          "id": "GV3",
+          "name": "Frozen Pipe",
+          "editor": "tg_pipe"
+        },
+        {
+          "id": "GV4",
+          "name": "Lowest Today",
+          "editor": "tg_volts"
+        },
+        {
+          "id": "GV5",
+          "name": "Highest Today",
+          "editor": "tg_volts"
+        },
+        {
+          "id": "GV6",
+          "name": "Data Status",
+          "editor": "tg_data"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "homepower",
+      "name": "Home Power",
+      "icon": "Electricity",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Home Power",
+          "editor": "tg_home"
+        },
+        {
+          "id": "GV0",
+          "name": "Tings Out",
+          "editor": "tg_count"
+        },
+        {
+          "id": "GV1",
+          "name": "Tings Total",
+          "editor": "tg_count"
+        },
+        {
+          "id": "GV2",
+          "name": "Outage Scope",
+          "editor": "tg_scope"
+        },
+        {
+          "id": "GV3",
+          "name": "Outage Age",
+          "editor": "tg_minutes"
+        },
+        {
+          "id": "GV4",
+          "name": "Brownout",
+          "editor": "tg_brown"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    }
+  ],
+  "linkdefs": []
+}
