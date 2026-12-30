@@ -5,7 +5,7 @@ NEW: UD Mobile and Alexa Direct Alerts (requires Alexa Devices Plugin).
 - Ting Power plugin: https://github.com/macjeff/ting-power-eisy
 - Alexa Devices plugin: https://github.com/macjeff/alexa-devices-eisy
 
-Know when the power is out and react to it with your Ting sensor, free from State Farm for many homeowners. Shows your house or the whole neighborhood, outage time, brownout, fire hazard and frozen pipe notices, with phone and Alexa alerts.
+Power and fire hazard alerts. Sensor Free From State Farm. Ting helps prevent electrical fires by diagnosing problems before they happen. Know when the power is out at your house or the whole neighborhood, and see outage time, brownout and frozen pipe notices, with phone and Alexa alerts.
 
 The Ting sensor is built to spot an electrical problem in your house before it happens: it listens to your wiring for the tiny arcing signals that come before most electrical fires, and Ting tells you when it finds a hazard. Ting says it prevents about 4 out of 5 electrical fires, not all. This plugin brings that notice, and your power status, into your eisy.
 
