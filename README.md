@@ -42,14 +42,16 @@ FULLY COMPATIBLE WITH NEW EISY PLUGINS.
 
 ## Alexa alerts (requires the Alexa Devices plugin)
 
-1. In the eisy plugin store, install Alexa Devices (version 2.1 or newer): https://github.com/macjeff/alexa-devices-eisy
+1. In the eisy plugin store, install Alexa Devices (version 2.2 or newer): https://github.com/macjeff/alexa-devices-eisy
 2. Sign it in by following its help, until your Echo devices show as nodes.
 3. On the Ting Power Configuration page add the setting alexa_alerts with the value yes and press Save Changes.
-4. Press Send Test Alert on the Ting Power controller node. alexa_device picks one Echo or speaker group; its help explains the number.
+4. Press Send Test Alert on the Ting Power controller node. To use just one Echo, set alexa_device to its name (for example Kitchen) or its number; leave it empty and every Echo speaks. See "Pick which Echo speaks" below.
 
 Optional settings: alert_skip leaves alerts out (power, fire hazard, frozen pipe, brownout, sensor not reporting). report_time, for example 7:00 AM, sends the daily report.
 
 ## Change log
+
+- 1.0.1 - December 30, 2026: the Echo for Alexa alerts can be chosen by its name (for example Kitchen) or its number. The Alexa instructions are rewritten step by step. Names need Alexa Devices 2.2 or newer.
 
 1.0.0: First release.
 
@@ -73,7 +75,7 @@ Alexa Devices plugin (needed for spoken alerts): https://github.com/macjeff/alex
 
 ## Alexa spoken alerts
 
-Ting Power can also say its alerts out loud on your Amazon Echo. This needs the **Alexa Devices** plugin by macjeff, version 2.1 or newer, from the eisy plugin store. Instructions and details: https://github.com/macjeff/alexa-devices-eisy
+Ting Power can also say its alerts out loud on your Amazon Echo. This needs the **Alexa Devices** plugin by macjeff, version 2.2 or newer, from the eisy plugin store. Instructions and details: https://github.com/macjeff/alexa-devices-eisy
 
 Spoken alerts are off until you turn them on. No Amazon skill, extra key or program is needed.
 
@@ -98,19 +100,36 @@ Alexa says when home power goes out, and when a Ting sensor reports a fire hazar
 
 ### Optional settings
 
-- **alexa_device**: which Echo or speaker group speaks. Leave it empty or 0 for All Devices. To find the number of another one: on the Alexa Devices Announcements node use Set Target to pick it, then open http://YOUR-EISY-ADDRESS/rest/nodes/NODE-ADDRESS in a web browser (NODE-ADDRESS is the address shown for that node in the Nodes list, such as n057_say) and sign in with your eisy login. On the line that names your Echo or group, the number after value= is what to type. Do not count places in the list, because numbers can be skipped. Speaker groups work too, so one group can reach many Echos.
+- **alexa_device**: which Echo or speaker group speaks. Leave it empty and every Echo speaks. To use one, type its **name** (for example `Kitchen`) or its **number** (for example `5`). Capitals, spaces and apostrophes do not matter: `Jeffs office` finds Jeff's office. Names need Alexa Devices 2.2 or newer. See "Pick which Echo speaks" below for how to find the name and the number.
 - **alexa_message**: your own wording, with {what} where the alert goes, for example: Heads up. {what}
-- Start alexa_message with [announce] to get the announcement chime, or with [device 3] to use Echo number 3.
+- Start alexa_message with [announce] to get the announcement chime, or with [device Kitchen] or [device 3] to use one Echo by name or number.
 - **alert_skip** leaves alerts out, with their names separated by commas: power, fire hazard, frozen pipe, brownout.
 - They can be spoken at any hour, including at night.
 - An Echo without power cannot speak: battery backup for the Echo, router, internet and eisy is needed to hear an outage.
 - This is a convenience, not a safety device. Keep the Ting app alerts on.
 
+### Pick which Echo speaks
+
+By default every Echo speaks. To use just one:
+
+1. In eisy-ui, open the **Alexa Devices** plugin and click its **Announcements** node.
+2. Press **Set Target**. The list shows every Echo and speaker group with its number, like **Kitchen (5)** or **Jeffs office (11)**. Do not choose one; just read it and close the list.
+3. Open this plugin's **Configuration** page, add the setting **alexa_device**, and type the name (`Kitchen`) or the number (`5`). Press **Save**.
+4. Press **Send Test Alert** on this plugin's controller node and listen. The Echo you picked should speak.
+
+Good to know:
+- A name or a number both work. Names are easier to read; numbers are shorter.
+- If two Echos have similar names, type the whole name. A name that fits two Echos is refused, and the log says so.
+- If the name matches no Echo, nothing is spoken and the log says "no Echo called ...". Check the spelling against the Set Target list.
+- Speaker groups work too, so one group can reach many Echos.
+- If you ever delete and reinstall Alexa Devices, names keep working, but numbers might change. Check the Set Target list again.
+- To pick the Echo for one message only, start `alexa_message` with `[device Kitchen]` or `[device 5]`. Start it with `[announce]` for the announcement chime. You can use both: `[device Kitchen] [announce] Heads up. {what}`.
+
 ### If you hear nothing
 
 - Check that alexa_alerts is yes and that you pressed Save.
-- Check that Alexa Devices is running, signed in and version 2.1 or newer.
-- Check the alexa_device number, or set it to 0.
+- Check that Alexa Devices is running, signed in and version 2.2 or newer.
+- Check the alexa_device name or number against the Set Target list (see Pick which Echo speaks), or leave it empty.
 - A request that Alexa Devices does not pick up within 2 minutes is dropped, so nothing is said late. The log of this plugin notes it the next time it speaks.
 
 
@@ -123,4 +142,4 @@ Alexa says when home power goes out, and when a Ting sensor reports a fire hazar
 
 ## Plugin notices
 
-The messages this plugin shows on its own page about a problem (a failed sign-in, a lost connection and the like) can also alert you. Each is a separate setting, off until you add it: add a custom parameter named `Alert on plugin problem to UD Mobile` with the value `yes`, and/or one named `Alert on plugin problem to Alexa` with the value `yes`, then Save. Optional: `notice_group` sends the UD Mobile ones to another group than `alert_group`. Each problem is sent once, when it first appears. Alexa speaks on the Echo or speaker group set in `alexa_device` (empty or 0 is All Devices) and needs the Alexa Devices plugin.
+The messages this plugin shows on its own page about a problem (a failed sign-in, a lost connection and the like) can also alert you. Each is a separate setting, off until you add it: add a custom parameter named `Alert on plugin problem to UD Mobile` with the value `yes`, and/or one named `Alert on plugin problem to Alexa` with the value `yes`, then Save. Optional: `notice_group` sends the UD Mobile ones to another group than `alert_group`. Each problem is sent once, when it first appears. Alexa speaks on the Echo or speaker group set in `alexa_device` (empty is every Echo) and needs the Alexa Devices plugin.
