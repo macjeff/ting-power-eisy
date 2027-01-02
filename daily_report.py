@@ -33,6 +33,7 @@ def parse_time(value):
 def body(ctl):
     import phone_alerts
     import phone_rules
+    phone_rules.report.ctl = ctl
     return phone_rules.report(list(ctl.poly.nodes()), phone_alerts._text, phone_alerts._number)
 
 

@@ -141,6 +141,31 @@
           }
         }
       ]
+    },
+    {
+      "id": "tg_days",
+      "ranges": [
+        {
+          "uom": "10",
+          "min": 0,
+          "max": 9999,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "tg_line",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "Closed",
+            "1": "24 Hour Line"
+          }
+        }
+      ]
     }
   ],
   "nodedefs": [
@@ -269,6 +294,46 @@
           "id": "GV4",
           "name": "Brownout",
           "editor": "tg_brown"
+        },
+        {
+          "id": "GV5",
+          "name": "Last Outage",
+          "editor": "tg_minutes"
+        },
+        {
+          "id": "GV6",
+          "name": "Outages This Month",
+          "editor": "tg_count"
+        },
+        {
+          "id": "GV7",
+          "name": "Days Since Last Outage",
+          "editor": "tg_days"
+        },
+        {
+          "id": "GV8",
+          "name": "Longest Outage 30 Days",
+          "editor": "tg_minutes"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "outageline",
+      "name": "Outage Line",
+      "icon": "Input",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Outage Line",
+          "editor": "tg_line"
         }
       ],
       "cmds": {

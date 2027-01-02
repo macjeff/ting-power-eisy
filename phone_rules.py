@@ -9,6 +9,15 @@ RULES = [('homepower', 'ST', 'power', {1, 2}, {0: 'on', 1: 'is out', 2: 'out on 
 PHRASE = {'sensor not reporting': {'any': 'sensor not reporting'}}
 
 
+def _power_back(ctl):
+    """'Power is back on at home after 47 minutes.' (None: the usual words are used.)"""
+    import outage_log
+    return outage_log.back_text(ctl)
+
+
+BACK = {'power': _power_back}
+
+
 def report(nodes, text, number):
     """The daily report: home power, and each Ting's lowest and highest voltage today."""
     home = {0: 'on', 1: 'out', 2: 'out on one phase'}
@@ -22,5 +31,20 @@ def report(nodes, text, number):
                 parts.append('%s: lowest %d volts, highest %d volts' % (n.name, low, high))
             else:
                 parts.append('%s: no voltage yet today' % n.name)
-    return 'Ting today. ' + '. '.join(parts) if parts else ''
+    if not parts:
+        return ''
+    try:
+        import outage_log
+        ctl = getattr(report, 'ctl', None)
+        if ctl is not None:
+            last, this, days, n30, longest = outage_log.stats(ctl)
+            if n30:
+                parts.append('%d outage%s in the last 30 days, the longest %s. The last one lasted %s, %s' % (
+                    n30, '' if n30 == 1 else 's', outage_log.length(longest), outage_log.length(last),
+                    'today' if days == 0 else '%d day%s ago' % (days, '' if days == 1 else 's')))
+            else:
+                parts.append('No outages in the last 30 days')
+    except Exception:
+        pass
+    return 'Ting today. ' + '. '.join(parts)
 

@@ -137,7 +137,9 @@ def check(ctl, p, state):
                 state[key] = now
             elif v in good and was is not None:
                 if label not in quiet and not custom:
-                    due.append((group, '%s: %s OK again (%s)' % (node.name, label, words.get(v, v))))
+                    usual = '%s: %s OK again (%s)' % (node.name, label, words.get(v, v))
+                    back = getattr(alert_rules, 'BACK', {}).get(label)
+                    due.append((group, (back(ctl) if back else None) or usual))
                 del state[key]
     return due
 

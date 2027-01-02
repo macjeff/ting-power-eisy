@@ -1,62 +1,5 @@
 # Ting Power
 
-NEW: UD Mobile and Alexa Direct Alerts (requires Alexa Devices Plugin).
-
-- Ting Power plugin: https://github.com/macjeff/ting-power-eisy
-- Alexa Devices plugin: https://github.com/macjeff/alexa-devices-eisy
-
-Power and fire hazard alerts. Sensor Free From State Farm. Ting helps prevent electrical fires by diagnosing problems before they happen. Know when the power is out at your house or the whole neighborhood, and see outage time, brownout and frozen pipe notices, with phone and Alexa alerts.
-
-The Ting sensor is built to spot an electrical problem in your house before it happens: it listens to your wiring for the tiny arcing signals that come before most electrical fires, and Ting tells you when it finds a hazard. Ting says it prevents about 4 out of 5 electrical fires, not all. This plugin brings that notice, and your power status, into your eisy.
-
-Don't have State Farm? You can buy Ting directly: https://www.tingfire.com/get-ting/ ($99 with the first year of service, then $49 a year, at the time of writing). A home with two main breaker panels needs one Ting for each.
-
-- You need a Ting sensor. Sign in with your Ting app email and password; there is no other key.
-- State Farm offers the Ting sensor free for three years to eligible homeowners policyholders (not renters, not every state): [State Farm](https://www.statefarm.com/insurance/ting-fire-safety).
-- A node for each Ting, plus Home Power: Power Out only when every Ting is out, One Phase Out when only some are.
-- Voltage is the last known reading, with today's lowest and highest. Ting uploads voltage hours late, so it is not live.
-- An alert tells you when a sensor stops reporting.
-- Optional daily report with home power and each Ting's lowest and highest voltage today.
-- Every value is a node value you can use in your own programs.
-- Direct UD Mobile alerts, no key needed, and Alexa alerts (requires the Alexa Devices plugin: https://github.com/macjeff/alexa-devices-eisy ). Alerts need no program and are off until you turn them on.
-- Unofficial: it uses Ting's unofficial interface, which can change without notice.
-- Not a safety device. Keep your Ting app alerts on.
-
-$5 after a 7-day free trial.
-
-FULLY COMPATIBLE WITH NEW EISY PLUGINS.
-
-## Plugin setup
-
-1. In the eisy plugin store, install Ting Power.
-2. On its Configuration page set username and password to the email and password you use in the Ting app, then press Save Changes.
-3. Optional: set names to label your Tings, separated by commas, in order of serial number.
-4. Wait a few minutes. A node appears for each Ting, plus Home Power.
-
-## Phone alerts
-
-1. On your phone, install the UD Mobile app, sign in to your eisy and allow notifications.
-2. On the Ting Power Configuration page add the setting phone_alerts with the value yes and press Save Changes.
-3. To alert one UD Mobile group only, add alert_group with the group name exactly as the app shows it (optional).
-4. Reload the eisy page, open the Ting Power controller node and press Send Test Alert.
-
-## Alexa alerts (requires the Alexa Devices plugin)
-
-1. In the eisy plugin store, install Alexa Devices (version 2.2 or newer): https://github.com/macjeff/alexa-devices-eisy
-2. Sign it in by following its help, until your Echo devices show as nodes.
-3. On the Ting Power Configuration page add the setting alexa_alerts with the value yes and press Save Changes.
-4. Press Send Test Alert on the Ting Power controller node. To use just one Echo, set alexa_device to its name (for example Kitchen) or its number; leave it empty and every Echo speaks. See "Pick which Echo speaks" below.
-
-Optional settings: alert_skip leaves alerts out (power, fire hazard, frozen pipe, brownout, sensor not reporting). report_time, for example 7:00 AM, sends the daily report.
-
-## Change log
-
-- 1.0.1 - December 30, 2026: the Echo for Alexa alerts can be chosen by its name (for example Kitchen) or its number. The Alexa instructions are rewritten step by step. Names need Alexa Devices 2.2 or newer.
-
-1.0.0: First release.
-
-## How it works
-
 Ting Power reads your Ting (Whisker Labs) sensors from the Ting cloud, the same data the Ting phone app shows. Enter the email and password you use in the Ting app in the plugin settings. Ting sends its own power outage notices within about a minute, and this plugin follows them. Each Ting gets a node: Power (Power On or Power Out), Voltage (last known), Voltage Data Age (Ting uploads voltage history hours late), Fire Hazard, Frozen Pipe, Lowest Today and Highest Today. The Home Power node says Power Out only when EVERY Ting is out, One Phase Out when only some are out, and Power On otherwise. Outage Scope tells whether the outage is My House Only or the Neighborhood (Ting's community outage notice), Outage Age is how long the outage has lasted, and Brownout shows a recent brownout notice. The setting names gives each Ting a label in order of serial number. This uses Ting's unofficial interface, which can change without notice. The controller has Refresh Now and Restart Plugin commands.
 
 ## Phone alerts
@@ -134,11 +77,41 @@ Good to know:
 
 
 
+## Outage history and extra alerts
+
+Home Power also shows **Last Outage** (minutes), **Outages This Month**, **Days Since Last Outage** (9999 means none yet) and **Longest Outage 30 Days** (minutes). They are kept on your eisy, so a restart does not lose them. An outage counts when Home Power says Power Out (every Ting out).
+
+When power is back, the alert says how long it was out, for example: Power is back on at home after 47 minutes. This uses phone_alerts or alexa_alerts = yes like the other alerts.
+
+These extra alerts are off until you add the setting. Each one can be left out by name with **alert_skip**, a comma list such as `long outage, flicker`:
+
+- **long_outage_hours**: add a number such as 2. If power is still out after that many hours you get one reminder. alert_skip name: `long outage`.
+- **flicker_count**: add a number such as 3. If that many short outages happen within 24 hours you get one message, Power is flickering. A short outage is one that lasts **flicker_minutes** or less (default 5). alert_skip name: `flicker`.
+- **sensor_hours** (default 3): if Ting cannot be read for that many hours (no internet, or the Ting cloud is down) you get one message, and one more when it is readable again. alert_skip name: `sensor trouble`.
+
+**outage_phone**: type the outage phone number of your electric company and an Outage Line node shows it in its name. The number is not looked up for you.
+
+The daily report (report_time) also says how many outages there were in the last 30 days, the longest one, and when the last one was. Send Test Alert tries the alerts and the report.
+
 ## Sensor not reporting and daily report
 
 **Sensor not reporting:** each Ting node shows **Data Status**: Fresh, or Stale when its voltage data is 12 hours or more old (Ting uploads voltage hours late, so less is normal). With phone_alerts or alexa_alerts on, you get an alert when it turns Stale and one when it is Fresh again. To send only this alert to another UD Mobile group, add the setting `group for sensor not reporting` with the group name.
 
 **Daily report:** for one message a day with home power and each Ting's lowest and highest voltage today, add `report_time` with a time such as `7:00 AM` or `19:00`, and Save. It goes to UD Mobile if phone_alerts is yes and is spoken if alexa_alerts is yes. Optional: `report_group` sends it to another UD Mobile group than alert_group. Without `report_time` there is no report. Press **Send Test Alert** to send it now.
+
+## Changelog
+
+1.1.0 - January 1, 2027
+- Outage history on Home Power (last outage, outages this month, days since last outage, longest outage in 30 days).
+- The power back alert says how long the outage lasted.
+- New optional alerts: long outage, flicker, Ting cannot be read (long_outage_hours, flicker_count, flicker_minutes, sensor_hours).
+- Optional Outage Line node (outage_phone).
+- The daily report includes the last 30 days of outages.
+
+1.0.1 - December 30, 2026
+- The Echo for Alexa alerts can be chosen by its name (for example Kitchen) or its number. The Alexa instructions are rewritten step by step. Names need Alexa Devices 2.2 or newer.
+
+1.0.0 - First release.
 
 ## Plugin notices
 

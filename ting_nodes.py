@@ -34,6 +34,7 @@ DEFAULTS = {
     'username': '',
     'password': '',
     'names': '',
+    'outage_phone': '',
 }
 
 COGNITO_URL = 'https://cognito-idp.us-east-1.amazonaws.com/'
@@ -77,6 +78,17 @@ class HomePowerNode(udi_interface.Node):
         {'driver': 'GV2', 'value': 0, 'uom': 25, 'name': 'Outage Scope'},
         {'driver': 'GV3', 'value': 0, 'uom': 45, 'name': 'Outage Age'},
         {'driver': 'GV4', 'value': 0, 'uom': 25, 'name': 'Brownout'},
+        {'driver': 'GV5', 'value': 0, 'uom': 45, 'name': 'Last Outage'},
+        {'driver': 'GV6', 'value': 0, 'uom': 56, 'name': 'Outages This Month'},
+        {'driver': 'GV7', 'value': 0, 'uom': 10, 'name': 'Days Since Last Outage'},
+        {'driver': 'GV8', 'value': 0, 'uom': 45, 'name': 'Longest Outage 30 Days'},
+    ]
+
+
+class OutageLineNode(udi_interface.Node):
+    id = 'outageline'
+    drivers = [
+        {'driver': 'ST', 'value': 1, 'uom': 25, 'name': 'Outage Line'},
     ]
 
 
@@ -329,6 +341,32 @@ def clean_name(dev, label):
     return ('Ting ' + name)[:30]
 
 
+def _trouble(ctl, p, bad):
+    """Ting cannot be read: counted for the sensor_hours alert (only when a login is set)."""
+    if bad and not (p.get('username') and p.get('password')):
+        return
+    try:
+        import outage_log
+        outage_log.sensor(ctl, p, bad)
+    except Exception as ex:
+        LOGGER.warning('Ting: sensor alert failed: %s', ex)
+
+
+def _outage_line(ctl, p, add_nodes):
+    """outage_phone: a node named with the number so it shows in the node list."""
+    number = re.sub(r'[^0-9A-Za-z+() .-]', '', str(p.get('outage_phone', ''))).strip()[:20]
+    node = ctl.poly.getNode('outageline')
+    if not number:
+        if add_nodes and node is not None:
+            ctl.poly.delNode('outageline')
+        return
+    name = ctl.poly.getValidName('Outage Line ' + number)
+    if node is None and add_nodes:
+        ctl.poly.addNode(OutageLineNode(ctl.poly, ctl.address, 'outageline', name))
+    elif node is not None and add_nodes and number not in node.name:
+        node.rename(name)
+
+
 def poll(ctl, add_nodes=False):
     p = read_params(ctl)
     base = p['api_base'].rstrip('/')
@@ -340,10 +378,12 @@ def poll(ctl, add_nodes=False):
         ctl.setDriver('ST', 0)
         ctl.poly.Notices['ting_login'] = str(ex)
         LOGGER.warning('Ting: %s', ex)
+        _trouble(ctl, p, True)
         return
     except Exception as ex:
         ctl._ting_sess = None
         ctl.setDriver('ST', 0)
+        _trouble(ctl, p, True)
         misses = getattr(ctl, '_ting_miss', 0) + 1
         ctl._ting_miss = misses
         LOGGER.warning('Ting: poll failed (%d): %s', misses, ex)
@@ -351,6 +391,14 @@ def poll(ctl, add_nodes=False):
             ctl.poly.Notices['ting_feed'] = 'Ting cloud data is not reachable right now. The plugin keeps trying.'
         return
     ctl._ting_miss = 0
+    _trouble(ctl, p, False)
+    if not getattr(ctl, '_ting_fields_logged', False):
+        ctl._ting_fields_logged = True
+        try:
+            devs = [d for d in (user.get('devices') or []) if isinstance(d, dict)]
+            LOGGER.warning('Ting: device fields seen: %s', ', '.join(sorted({k for d in devs for k in d})))
+        except Exception:
+            pass
     for key in ('ting_login', 'ting_feed'):
         try:
             ctl.poly.Notices.delete(key)
@@ -410,4 +458,11 @@ def poll(ctl, add_nodes=False):
         _set(home, 'GV2', scope)
         _set(home, 'GV3', age)
         _set(home, 'GV4', brown)
+        try:
+            import outage_log
+            outage_log.update(ctl, p, state == 1, age)
+            outage_log.fields(ctl, home)
+        except Exception as ex:
+            LOGGER.warning('Ting: outage history failed: %s', ex)
+    _outage_line(ctl, p, add_nodes)
     ctl.setDriver('ST', 1)
